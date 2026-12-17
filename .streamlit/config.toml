@@ -1,8 +1,12 @@
 [server]
-headless = true
+port = 8502               # 8501 is Streamlit's default; using another port avoids clashing with other apps
+headless = false          # opens your browser on the right address by itself
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
 
 [theme]
 base = "light"
@@ -10,6 +14,3 @@ primaryColor = "#2f6fdf"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f5f7fa"
 textColor = "#1d2433"
-
-[client]
-toolbarMode = "minimal"

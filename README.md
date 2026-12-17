@@ -51,12 +51,12 @@ their rate will still go up.
 ```bash
 git clone https://github.com/Nassaux/job-hunt-copilot.git
 cd job-hunt-copilot
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-streamlit run app.py
 ```
 
-It opens at http://localhost:8501 with the demo data. When you're ready: **Settings → Data →
+Then double-click **`run.bat`** (Windows) or run **`./run.sh`** (macOS / Linux). The first run sets up a
+virtual environment and installs the requirements; your browser then opens at
+**http://localhost:8502** with the demo data. (Port 8502 so it doesn't collide with other Streamlit
+apps on the default 8501; change it in `.streamlit/config.toml`.) When you're ready: **Settings → Data →
 Start with an empty database**, then add companies and applications (or import your spreadsheet on the
 Applications page).
 
