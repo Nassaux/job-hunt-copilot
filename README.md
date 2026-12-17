@@ -1,12 +1,14 @@
 # 🧭 Job Hunt Copilot
 
-**Run your job search like a sales pipeline.** A local Streamlit app that tracks your applications,
+**Run your job search like a sales pipeline.** A Streamlit app that tracks your applications,
 finds matching jobs straight from company career sites, reads your job emails, and tells you honestly
 what's working.
 
+![Tests](https://github.com/Nassaux/job-hunt-copilot/actions/workflows/pages.yml/badge.svg) · 🚧 Work in progress, see [Status](#status) · 📄 [Case study: the design decisions](docs/CASE_STUDY.md)
+
 ### ▶ [Try the live demo](https://nassaux.github.io/job-hunt-copilot/) · runs in your browser, nothing to install
 
-![Dashboard](docs/dashboard.png)
+![Job Hunt Copilot tour](docs/demo.gif)
 
 > Everything you see is **demo data**: fictional companies (`.example` domains), fictional people,
 > generated outcomes. It loads on first run so you can click around; one button clears it.
@@ -29,11 +31,11 @@ what's working.
 | ⚙️ **Settings** | Stages, statuses, columns, analytics rules and email rules, all editable in the app. |
 
 <table><tr>
+<td><img src="docs/dashboard.png" alt="Dashboard"></td>
 <td><img src="docs/tracker.png" alt="Tracker"></td>
-<td><img src="docs/jobs.png" alt="Jobs"></td>
 </tr><tr>
+<td><img src="docs/jobs.png" alt="Jobs"></td>
 <td><img src="docs/inbox.png" alt="Inbox"></td>
-<td><img src="docs/companies.png" alt="Companies"></td>
 </tr></table>
 
 ## The one rule that keeps the numbers honest
@@ -62,8 +64,14 @@ To use it for your own job search (real data saved, job fetching, Gmail), downlo
    [Python 3.10+](https://www.python.org/downloads/).
 
 The first start installs what it needs (about a minute), then the app opens in your browser with the
-demo data. When you're ready: **Settings → Data → Start with an empty database**, then add companies
-and applications (or import your spreadsheet on the Applications page).
+demo data. When you're ready:
+
+1. **Settings → Data → Start with an empty database.**
+2. **Companies → Import companies → Add the 100 companies**: a starter list of the largest listed tech
+   companies in Europe ([`examples/european_tech_100.csv`](examples/european_tech_100.csv), roughly
+   largest first), or import your own list.
+3. **Jobs → Sources → Find job boards**, then **Refresh all career sites**.
+4. Add your applications, or import your spreadsheet on the Applications page.
 
 ## Make it yours
 
@@ -85,7 +93,8 @@ you can also edit it by hand. It only stores what you changed compared with
 
 No scraping and no LinkedIn: most companies run their careers page on an applicant-tracking system
 (ATS) that publishes a free public feed of open jobs. Paste a company's careers link and the ATS is
-detected; or let *Find job board* try the company name on each one.
+detected; or let *Find job boards* try each company's name on every one. Large companies often use
+Workday, which can't be guessed from the name: paste their careers link instead.
 
 | ATS | Careers link | Status |
 |---|---|---|
@@ -96,6 +105,7 @@ detected; or let *Find job board* try the company name on each one.
 | Recruitee | `acme.recruitee.com` | ✅ |
 | Workable | `apply.workable.com/acme` | tested on sample payloads |
 | Personio | `acme.jobs.personio.de` | tested on sample payloads |
+| Workday | `acme.wd3.myworkdayjobs.com/Careers` | tested on sample payloads |
 
 Each refresh records the board's health: **✅ OK**, **⚠️ Empty** (answers but lists nothing),
 **❌ Broken** (the fetch failed, with the reason), **⏳ Stale** (not refreshed for a week). Broken
@@ -140,6 +150,25 @@ tests/                  pytest, offline
 - `copilot/` has no Streamlit code, so the logic can be tested (`pytest`) and reused in a notebook.
 - Companies are linked by name, which keeps the tables readable in SQL; renaming a company updates
   every table.
+
+## Status
+
+🚧 **Work in progress (v0.1).** Everything above works; the roadmap:
+
+- [ ] Live-test the Workable, Personio and Workday readers on more companies
+- [ ] Taleo / SuccessFactors job boards
+- [ ] Outlook reader for the inbox
+- [ ] Import for contacts (applications and companies already import)
+- [ ] Significance test per group in the analytics (is this difference real or luck?)
+
+Ideas and bug reports are welcome as issues.
+
+## About
+
+This is the open, simplified version of the tool I use for my own job search. My version goes further
+(it syncs with my Excel tracker, tracks outreach to recruiters, reads more job boards and measures how
+long job posts stay online). If you're curious about it or about the analytics behind it, get in touch
+through [my GitHub profile](https://github.com/Nassaux).
 
 ## License
 

@@ -59,6 +59,14 @@ def test_parsers():
     assert pe[0].url == "https://acme.jobs.personio.de/job/7" and pe[0].posted_on == "2026-12-03"
 
 
+def test_workday_parser():
+    wd = fetchers.parse_workday({"jobPostings": [
+        {"title": "Account Executive", "externalPath": "/job/Madrid/AE_R123", "locationsText": "Madrid",
+         "postedOn": "Posted 3 Days Ago", "bulletFields": ["R123"]}]}, "acme.wd3.myworkdayjobs.com", "Careers", TODAY)
+    assert wd[0].ext_id == "R123" and wd[0].posted_on == "2026-12-14"
+    assert wd[0].url == "https://acme.wd3.myworkdayjobs.com/en-US/Careers/job/Madrid/AE_R123"
+
+
 @pytest.mark.parametrize("url,expected", [
     ("https://boards.greenhouse.io/acme/jobs/123", ("greenhouse", "acme")),
     ("https://job-boards.eu.greenhouse.io/acme", ("greenhouse", "acme")),
@@ -67,6 +75,7 @@ def test_parsers():
     ("https://acme.recruitee.com/o/sales", ("recruitee", "acme")),
     ("https://apply.workable.com/acme/", ("workable", "acme")),
     ("https://acme.jobs.personio.de", ("personio", "acme")),
+    ("https://acme.wd3.myworkdayjobs.com/en-US/External_Careers", ("workday", "acme.wd3/External_Careers")),
     ("https://acme.com/careers", None),
 ])
 def test_detect(url, expected):

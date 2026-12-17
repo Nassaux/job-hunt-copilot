@@ -35,6 +35,18 @@ class Job:
     description: str = ""
 
 
+def _post(url: str, body: dict):
+    try:
+        r = requests.post(url, json=body, headers={**HEADERS, "Accept": "application/json"}, timeout=TIMEOUT)
+    except requests.RequestException as e:
+        raise FetchError(f"can't reach {url.split('/')[2]}: {type(e).__name__}") from e
+    if r.status_code in (404, 422):
+        raise FetchError(f"{r.status_code}: Workday site not found. Check the slug (tenant.wdN/Site)")
+    if r.status_code >= 400:
+        raise FetchError(f"HTTP {r.status_code}")
+    return r.json()
+
+
 def _get(url: str, **params):
     try:
         r = requests.get(url, params=params or None, headers=HEADERS, timeout=TIMEOUT)
@@ -151,6 +163,27 @@ def parse_personio(xml_text: str, slug: str) -> list[Job]:
     return out
 
 
+def _workday_date(text: str, today=None) -> str | None:
+    """Workday says 'Posted Today', 'Posted Yesterday', 'Posted 3 Days Ago', 'Posted 30+ Days Ago'."""
+    from datetime import date, timedelta
+    today = today or date.today()
+    t = (text or "").lower()
+    if "today" in t:
+        return today.isoformat()
+    if "yesterday" in t:
+        return (today - timedelta(days=1)).isoformat()
+    m = re.search(r"(\d+)\+?\s*day", t)
+    return (today - timedelta(days=int(m.group(1)))).isoformat() if m else None
+
+
+def parse_workday(data: dict, host: str, site: str, today=None) -> list[Job]:
+    return [Job(ext_id=(p.get("bulletFields") or [p.get("externalPath", "")])[0] or p.get("externalPath", ""),
+                title=p.get("title", ""), location=p.get("locationsText") or "",
+                url=f"https://{host}/en-US/{site}{p.get('externalPath', '')}",
+                posted_on=_workday_date(p.get("postedOn"), today))
+            for p in data.get("jobPostings", [])]
+
+
 # ── HTTP calls ──────────────────────────────────────────────────────────────
 def greenhouse(slug):
     return parse_greenhouse(_get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs", content="true").json())
@@ -184,8 +217,28 @@ def personio(slug):
     return parse_personio(_get(f"https://{slug}.jobs.personio.de/xml").text, slug)
 
 
+def workday(slug):
+    """slug = 'tenant.wdN/Site', e.g. 'arm.wd1/Careers' for https://arm.wd1.myworkdayjobs.com/Careers"""
+    try:
+        host_part, site = slug.split("/", 1)
+        tenant, wd = host_part.split(".", 1)
+    except ValueError:
+        raise FetchError("Workday slug must look like tenant.wdN/Site, e.g. arm.wd1/Careers")
+    host = f"{tenant}.{wd}.myworkdayjobs.com"
+    posts, offset = [], 0
+    while True:
+        data = _post(f"https://{host}/wday/cxs/{tenant}/{site}/jobs",
+                     {"appliedFacets": {}, "limit": 20, "offset": offset, "searchText": ""})
+        page = data.get("jobPostings") or []
+        posts += page
+        offset += 20
+        if not page or offset >= min(int(data.get("total") or 0), 1000):
+            break
+    return parse_workday({"jobPostings": posts}, host, site)
+
+
 FETCHERS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby, "smartrecruiters": smartrecruiters,
-            "recruitee": recruitee, "workable": workable, "personio": personio}
+            "recruitee": recruitee, "workable": workable, "personio": personio, "workday": workday}
 
 URL_PATTERNS = {
     "greenhouse": [r"greenhouse\.io/(?:embed/job_board\?for=)?([\w-]+)", r"boards\.eu\.greenhouse\.io/([\w-]+)"],
@@ -196,10 +249,14 @@ URL_PATTERNS = {
     "workable": [r"apply\.workable\.com/([\w-]+)", r"([\w-]+)\.workable\.com"],
     "personio": [r"([\w-]+)\.jobs\.personio\.(?:de|com)"],
 }
+WORKDAY = re.compile(r"([\w-]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?([\w-]+)")
 
 
 def detect(url: str) -> tuple[str, str] | None:
     """('greenhouse', 'acme') from a careers link like https://boards.greenhouse.io/acme, else None."""
+    m = WORKDAY.search(url or "")
+    if m:
+        return "workday", f"{m.group(1)}.{m.group(2)}/{m.group(3)}"
     for ats, pats in URL_PATTERNS.items():
         for p in pats:
             m = re.search(p, url or "", flags=re.I)
@@ -217,16 +274,17 @@ def slug_guesses(name: str) -> list[str]:
 
 def probe(name: str) -> list[tuple[str, str, int]]:
     """Try the company name as a slug on every ATS. Returns [(ats, slug, n_jobs)] for the boards that answer."""
-    found = []
     for slug in slug_guesses(name):
         for ats, fn in FETCHERS.items():
+            if ats == "workday":          # needs the exact address: paste the careers link instead
+                continue
             try:
                 jobs = fn(slug)
             except Exception:
                 continue
             if jobs:
-                found.append((ats, slug, len(jobs)))
-    return found
+                return [(ats, slug, len(jobs))]
+    return []
 
 
 def fetch(ats: str, slug: str) -> list[Job]:

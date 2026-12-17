@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 import ui
+from copilot import companies as cmp
 from copilot import config, db, fetchers, jobs
 
 ui.header("💼 Jobs", "Fetched straight from the career sites of the companies in your database, then scored 1-100 "
@@ -122,8 +123,19 @@ with tab_s:
         st.rerun()
     none = src[src["ats"].fillna("") == ""]["name"].tolist()
     if none:
-        st.info(f"**No job board set for {len(none)} companies:** {', '.join(none)}. Open them in Companies → "
-                "Company file → *Find & refresh job board*, or paste their careers link in the Companies table.")
+        st.info(f"**No job board set for {len(none)} companies:** {', '.join(none[:15])}"
+                + (f" and {len(none) - 15} more" if len(none) > 15 else "") + ".")
+        if st.button(f"🔎 Find job boards for these {len(none)} companies", disabled=config.DEMO,
+                     help="Tries each company's careers link, then its name on every supported job board. "
+                          "About 2-5 seconds per company."):
+            bar = st.progress(0.0, "Starting…")
+            res = cmp.find_boards(on_progress=lambda p, n: bar.progress(p, f"Looking for {n}…"))
+            bar.empty()
+            st.toast(f"Found {res['found']} of {res['checked']}", icon="🔎")
+            st.rerun()
+        st.caption("Not found? Big companies often use Workday or their own site. Paste their careers link "
+                   "(e.g. https://acme.wd3.myworkdayjobs.com/Careers) in the Companies table: Workday links are "
+                   "recognised. Companies on their own site can't be fetched yet.")
     with st.expander("Which career sites work?"):
         st.markdown("Jobs are read from the public feed of these applicant-tracking systems (the same data their "
                     "careers pages show). The **slug** is the company's id in the link:\n\n"
@@ -131,8 +143,9 @@ with tab_s:
                     "| Greenhouse | boards.greenhouse.io/**acme** | acme |\n| Lever | jobs.lever.co/**acme** | acme |\n"
                     "| Ashby | jobs.ashbyhq.com/**acme** | acme |\n| SmartRecruiters | jobs.smartrecruiters.com/**Acme** | Acme |\n"
                     "| Recruitee | **acme**.recruitee.com | acme |\n| Workable | apply.workable.com/**acme** | acme |\n"
-                    "| Personio | **acme**.jobs.personio.de | acme |\n\n"
-                    "Company on another system (Workday, Taleo, its own site…)? Add a fetcher in `copilot/fetchers.py`: "
+                    "| Personio | **acme**.jobs.personio.de | acme |\n"
+                    "| Workday | **acme.wd3**.myworkdayjobs.com/**Careers** | acme.wd3/Careers |\n\n"
+                    "Company on another system (Taleo, SuccessFactors, its own site…)? Add a fetcher in `copilot/fetchers.py`: "
                     "one function that returns a list of jobs.")
 
 # ════════════════════════════════════════════════════════════════════════════ search & scoring

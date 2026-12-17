@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
 STLITE = "1.14.0"         # @stlite/browser version (it bundles Streamlit 1.65)
 
-INCLUDE = ["app.py", "ui.py", "views", "copilot", "config/default.yaml"]
+INCLUDE = ["app.py", "ui.py", "views", "copilot", "config/default.yaml", "examples"]
 REQUIREMENTS = ["pandas", "altair", "pyyaml", "requests", "openpyxl"]
 
 PAGE = """<!doctype html>
@@ -76,7 +76,7 @@ def build() -> Path:
     with zipfile.ZipFile(OUT / "app.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for item in INCLUDE:
             path = ROOT / item
-            files = [path] if path.is_file() else sorted(p for p in path.rglob("*.py*") if "__pycache__" not in p.parts)
+            files = [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
             for f in files:
                 z.write(f, f.relative_to(ROOT).as_posix())
     html = (PAGE.replace("__STLITE__", STLITE).replace("__REQS__", str(REQUIREMENTS).replace("'", '"'))

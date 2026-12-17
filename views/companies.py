@@ -2,6 +2,7 @@ import pandas as pd
 import streamlit as st
 
 import ui
+from copilot import companies as cmp
 from copilot import config, db, enrich, fetchers, jobs
 
 ui.header("🏢 Companies & contacts", "Your database. Edit cells directly; everything saves by itself.")
@@ -12,8 +13,26 @@ tab_c, tab_p, tab_one = st.tabs(["🏢 Companies", "👥 Contacts", "🔍 Compan
 
 # ════════════════════════════════════════════════════════════════════════════ companies
 with tab_c:
-    c1, c2 = st.columns([4, 2])
+    c1, c2, c3 = st.columns([4, 2, 2])
     q = c1.text_input("Search companies", placeholder="name, sector, city…", label_visibility="collapsed")
+    with c3.popover("📥 Import companies", width="stretch"):
+        st.markdown("**Starter list:** the 100 largest listed tech companies in Europe (ASML, SAP, Spotify, "
+                    "Adyen, Amadeus…). Then go to 💼 Jobs → Sources → *Find job boards* to fetch their jobs.")
+        if st.button("Add the 100 companies", type="primary", width="stretch"):
+            added, skipped = cmp.import_starter()
+            st.toast(f"{added} companies added" + (f", {skipped} already there" if skipped else ""), icon="📥")
+            st.rerun()
+        st.divider()
+        st.markdown("**Your own list** (CSV or Excel). Columns used: name (required), sector, size, hq, priority, "
+                    "website, careers_url, notes.")
+        up = st.file_uploader("File", type=["csv", "xlsx"], label_visibility="collapsed", key="comp_up")
+        if up and st.button("Import file", width="stretch"):
+            try:
+                added, skipped = cmp.import_companies(pd.read_csv(up) if up.name.endswith(".csv") else pd.read_excel(up))
+                st.toast(f"{added} companies added, {skipped} skipped", icon="📥")
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
     with c2.popover("➕ Add a company", width="stretch"):
         with st.form("add_company", clear_on_submit=True, border=False):
             name = st.text_input("Name *")
