@@ -1,0 +1,151 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Job Hunt Copilot · default settings
+#
+#  This file holds the defaults and is part of the repo. Don't put personal
+#  things here: everything you change on the ⚙️ Settings page is saved to
+#  config/settings.yaml (git-ignored), which overrides this file key by key.
+#  You can also edit config/settings.yaml by hand; restart or press "R" in the app.
+# ─────────────────────────────────────────────────────────────────────────────
+
+app:
+  name: Job Hunt Copilot
+  icon: "🧭"
+  owner: ""                     # your first name, for the dashboard greeting
+  weekly_goal: 10               # applications per week you aim for (shown on the dashboard)
+
+# ── Pipeline ────────────────────────────────────────────────────────────────
+pipeline:
+  # The steps of a hiring process, in order. The funnel counts how many
+  # applications reached each step. Rename, add or remove freely: keep the
+  # first one as the "sent" step and the last one as the offer.
+  stages:
+    - Applied
+    - Screening call
+    - Hiring manager
+    - Case study / roleplay
+    - Director / panel
+    - Final interview
+    - Offer
+
+  # First stage that counts as "got an interview".
+  interview_from: Screening call
+
+  # How an application ends. "Active" means it is still in play.
+  # Ghosted: set it yourself, or let the app do it (see ghost_after_days).
+  statuses: [Active, Rejected, Ghosted, Withdrawn, Offer accepted, Offer declined]
+
+  ghost_after_days: 21          # Active + nothing new for this many days → counted as Ghosted
+  follow_up_after_days: 7       # still at "Applied" this many days later → suggests a follow-up
+
+# ── Applications table ──────────────────────────────────────────────────────
+# Extra columns on top of the core ones (company, role, applied on, stage,
+# status, dates, next step, link, contact, notes). Add your own on the Settings
+# page, or here. type: text | choice | number | date | yesno | link
+# compare: true → can be used to split the analytics ("answer rate by …").
+applications:
+  fields:
+    - {key: role_type,    label: Role type,    type: choice, compare: true,
+       options: [Sales, Business development, Account management, Customer success, Analytics, Operations, Other]}
+    - {key: location,     label: Location,     type: text,   compare: true}
+    - {key: work_mode,    label: Work mode,    type: choice, compare: true, options: [On-site, Hybrid, Remote]}
+    - {key: source,       label: Source,       type: choice, compare: true,
+       options: [LinkedIn, Company website, Job board, Referral, Recruiter, Copilot, Other]}
+    - {key: fit,          label: Fit (1-5),    type: number, compare: true}
+    - {key: referral,     label: Referral,     type: yesno,  compare: true}
+    - {key: cover_letter, label: Cover letter, type: yesno,  compare: true}
+    - {key: cv_version,   label: CV version,   type: text,   compare: true}
+    - {key: salary,       label: Salary,       type: text,   compare: false}
+
+# ── Analytics ───────────────────────────────────────────────────────────────
+analytics:
+  # Rates (answer rate, interview rate) only count applications old enough to
+  # have had an answer, otherwise last week's applications drag every rate down.
+  # "auto" = the day by which 80% of your answers have arrived (kept between
+  # 7 and 30 days). Or put a fixed number of days, e.g. 14.
+  mature_after_days: auto
+  mature_quantile: 0.8
+  min_group_size: 5              # groups smaller than this are shown pale ("hint only")
+
+# ── Jobs: where to look and what counts as a match ─────────────────────────
+jobs:
+  # A job is a match when its title contains at least one of these words…
+  include_titles: [account executive, account manager, business development, sales, partner,
+                   customer success, analyst, analytics, operations, revenue]
+  # …none of these…
+  exclude_titles: [intern, internship, engineer, developer, designer, legal, counsel, nurse]
+  # …and it's in one of these places (or remote, if remote_ok).
+  locations: [Madrid, Barcelona, Spain]
+  remote_ok: true
+  remote_words: [remote, anywhere, emea, europe, work from home]
+  fresh_days: 14                 # "fresh" = posted at most this many days ago
+  min_score_to_show: 50          # dashboard only lists matches scoring at least this
+
+  # Score from 1 to 100. Each part gives 0-1 and is multiplied by its weight.
+  # Weights don't need to add up to 100: they're rescaled.
+  scoring:
+    weights:
+      title: 40
+      location: 20
+      seniority: 10
+      freshness: 15
+      company_priority: 15
+    # Title phrase → how well it fits you (0-1). The best match in the title wins.
+    title_keywords:
+      account executive: 1.0
+      business development: 1.0
+      partner manager: 1.0
+      business analyst: 0.9
+      account manager: 0.9
+      customer success: 0.7
+      sales: 0.7
+      data analyst: 0.7
+      analyst: 0.6
+      operations: 0.6
+    seniority:
+      prefer: [manager, senior, lead, specialist]   # title has one → full points
+      avoid: [junior, graduate, head of, vp, chief, principal]   # → zero
+    # Languages you can work in. A job asking for another one ("fluent German")
+    # loses language_penalty points.
+    languages: [English, Spanish, French]
+    language_penalty: 30
+
+# ── Inbox (Gmail) ───────────────────────────────────────────────────────────
+inbox:
+  gmail_query: "newer_than:30d -category:promotions"   # what to read, in Gmail search syntax
+  # Rules are checked top to bottom; the first one that matches wins.
+  #   senders: any of these text bits in the From address
+  #   words:   any of these in the subject or first lines
+  #   action:  todo (create a to-do) · status (set the application's status)
+  #            advance (move the application one stage forward + to-do)
+  #            log (just record the date of the answer) · skip (ignore)
+  rules:
+    - name: LinkedIn job alert
+      senders: [jobalerts-noreply@linkedin.com, jobs-listings@linkedin.com, jobs-noreply@linkedin.com]
+      action: skip
+    - name: LinkedIn message
+      senders: [messages-noreply@linkedin.com, inmail-hit-reply@linkedin.com, hit-reply@linkedin.com]
+      action: todo
+      todo: Reply on LinkedIn
+    - name: Assessment / personality test
+      senders: [shl.com, testgorilla.com, hirevue.com, thomas.co, criteriacorp.com, codility.com,
+                hackerrank.com, cappfinity.com, harver.com, talogy.com, hogrefe]
+      words: [assessment, personality questionnaire, online test, psychometric]
+      action: todo
+      todo: Do the assessment (or decide to skip it)
+    - name: Rejection
+      words: [unfortunately, not moving forward, other candidates, decided not to proceed,
+              not to progress, will not be moving, regret to inform, position has been filled]
+      action: status
+      set_status: Rejected
+    - name: Interview invite
+      words: [interview, schedule a call, availability, book a time, calendly, next step, invite you]
+      action: advance
+      todo: Confirm the interview slot
+    - name: Application received
+      words: [thank you for applying, thanks for applying, application received,
+              received your application, thank you for your application]
+      action: log
+    - name: Recruiter outreach
+      words: [opportunity, role that might interest, open to a chat, are you open to]
+      action: todo
+      todo: Answer the recruiter

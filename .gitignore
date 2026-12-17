@@ -1,0 +1,12 @@
+# your data and personal settings stay on your computer
+data/
+config/settings.yaml
+config/gmail_credentials.json
+config/gmail_token.json
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
