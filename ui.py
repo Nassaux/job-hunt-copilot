@@ -41,6 +41,11 @@ def metric(col, label, value, note=None, help=None):
 
 
 def demo_banner():
+    if config.DEMO:
+        st.info("**Live demo running in your browser**, with fictional companies and people. Click around and edit "
+                "anything: nothing is saved, and reloading the page starts over. Fetching real jobs and reading Gmail "
+                f"work in the version you [download from GitHub]({config.REPO_URL}).", icon="🧪")
+        return
     if int(db.scalar("SELECT COUNT(*) FROM companies WHERE website LIKE '%.example'") or 0):
         st.info("You're looking at **demo data** (fictional companies and people). "
                 "When you're ready, go to ⚙️ Settings → Data → *Start with an empty database*.", icon="🧪")
@@ -58,6 +63,12 @@ def show(chart, height: int | None = None):
                           orient="top", symbolType="square", symbolSize=120, title=None)
         .configure_text(font=FONT),
         theme=None, width="stretch")
+
+
+def offline_note(what: str = "This"):
+    """Caption shown next to features that need the internet, in the browser demo."""
+    if config.DEMO:
+        st.caption(f"🔌 {what} works in the [downloadable version]({config.REPO_URL}), not in the browser demo.")
 
 
 def pct(v, digits=0) -> str:

@@ -23,12 +23,14 @@ with tab_c:
                                          "Workable or Personio, jobs will be fetched automatically.")
             sector = st.text_input("Sector")
             prio = st.radio("Priority", [1, 2, 3], index=1, horizontal=True, help="1 = dream company, 3 = maybe")
-            look = st.checkbox("Look it up now (description + job board)", value=True,
+            look = st.checkbox("Look it up now (description + job board)", value=not config.DEMO, disabled=config.DEMO,
                                help="Reads the website's description and tries to find the job board. Needs internet.")
             if st.form_submit_button("Add", type="primary") and name.strip():
                 row = {"name": name.strip(), "website": website and (website if website.startswith("http") else f"https://{website}"),
                        "careers_url": careers, "sector": sector, "priority": prio}
                 hit = fetchers.detect(careers) if careers else None
+                if config.DEMO:
+                    hit = None
                 if look:
                     with st.spinner("Looking it up…"):
                         row["description"] = enrich.description(row["website"])
@@ -136,13 +138,13 @@ with tab_one:
             st.write(c["description"] if isinstance(c["description"], str) and c["description"] else
                      "_No description yet._")
             b1, b2 = st.columns(2)
-            if b1.button("📝 Get description from website", disabled=not c["website"], width="stretch"):
+            if b1.button("📝 Get description from website", disabled=not c["website"] or config.DEMO, width="stretch"):
                 d = enrich.description(c["website"])
                 if d:
                     db.update("companies", int(c["id"]), {"description": d})
                     st.rerun()
                 st.warning("The website didn't give a description (or couldn't be reached).")
-            if b2.button("💼 Find & refresh job board", width="stretch"):
+            if b2.button("💼 Find & refresh job board", width="stretch", disabled=config.DEMO):
                 hit = (c["ats"], c["ats_slug"]) if c["ats"] and c["ats_slug"] else fetchers.detect(c["careers_url"] or "")
                 if not hit:
                     with st.spinner("Trying the usual job boards…"):
@@ -155,6 +157,7 @@ with tab_one:
                     st.toast(f"{r['status']}: {r['open']} open jobs, {r['new']} new", icon="💼")
                     st.rerun()
                 st.warning("No job board found. If you know where they post jobs, paste the link in 'Careers page'.")
+            ui.offline_note("Looking companies up")
             st.markdown("**Applications**")
             ap = db.query("SELECT role, applied_on, stage, status, next_step FROM applications WHERE company = ? "
                           "ORDER BY applied_on DESC", [pick])

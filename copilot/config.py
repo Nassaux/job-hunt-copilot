@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import os
+import sys
 from pathlib import Path
 
 import yaml
@@ -13,6 +14,10 @@ DEFAULT_FILE = CONFIG_DIR / "default.yaml"
 USER_FILE = Path(os.environ.get("COPILOT_SETTINGS", CONFIG_DIR / "settings.yaml"))
 DATA_DIR = Path(os.environ.get("COPILOT_DATA", ROOT / "data"))
 DB_FILE = DATA_DIR / "copilot.db"
+
+# True in the online demo (the app running inside the browser on GitHub Pages): demo data, live features off.
+DEMO = os.environ.get("COPILOT_DEMO") == "1" or sys.platform == "emscripten"
+REPO_URL = "https://github.com/Nassaux/job-hunt-copilot"
 
 
 def _merge(base: dict, over: dict) -> dict:

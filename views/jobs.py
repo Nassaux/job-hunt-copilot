@@ -28,7 +28,7 @@ ui.metric(c[3], "Boards watched", int(db.scalar("SELECT COUNT(*) FROM companies 
           f"{len(broken)} broken")
 with c[4]:
     st.write("")
-    if st.button("🔄 Refresh all career sites", type="primary", width="stretch"):
+    if st.button("🔄 Refresh all career sites", type="primary", width="stretch", disabled=config.DEMO):
         bar = st.progress(0.0, "Starting…")
         res = jobs.refresh_all(on_progress=lambda p, n: bar.progress(p, f"Fetching {n}…"))
         bar.empty()
@@ -37,6 +37,7 @@ with c[4]:
         st.toast(f"{new} new jobs, {sum(r['closed'] for r in res)} closed" + (f", {len(bad)} broken" if bad else ""), icon="🔄")
         st.rerun()
     st.caption(f"Last run: {db.scalar('SELECT MAX(last_fetched) FROM companies') or 'never'}")
+    ui.offline_note("Fetching jobs")
 
 tab_m, tab_s, tab_q = st.tabs(["✨ Matches", "🩺 Sources", "🔎 Search & scoring"])
 
@@ -110,13 +111,13 @@ with tab_s:
     c1, c2, c3 = st.columns([3, 1, 1])
     one = c1.selectbox("Refresh one company", src[src["ats"].fillna("") != ""]["name"], index=None,
                        placeholder="Refresh one company…", label_visibility="collapsed")
-    if c2.button("Refresh", disabled=not one, width="stretch"):
+    if c2.button("Refresh", disabled=not one or config.DEMO, width="stretch"):
         r = src[src["name"] == one].iloc[0]
         res = jobs.refresh_company(one, r["ats"], r["ats_slug"])
         jobs.rescore()
         st.toast(f"{one}: {res['status']} · {res['open']} open, {res['new']} new", icon="🔄")
         st.rerun()
-    if c3.button("Retry broken", disabled=not len(broken), width="stretch"):
+    if c3.button("Retry broken", disabled=not len(broken) or config.DEMO, width="stretch"):
         jobs.refresh_all(list(broken["name"]))
         st.rerun()
     none = src[src["ats"].fillna("") == ""]["name"].tolist()

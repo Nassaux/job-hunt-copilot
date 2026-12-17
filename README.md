@@ -4,10 +4,16 @@
 finds matching jobs straight from company career sites, reads your job emails, and tells you honestly
 what's working.
 
+### ▶ [Try the live demo](https://nassaux.github.io/job-hunt-copilot/) · runs in your browser, nothing to install
+
 ![Dashboard](docs/dashboard.png)
 
 > Everything you see is **demo data**: fictional companies (`.example` domains), fictional people,
 > generated outcomes. It loads on first run so you can click around; one button clears it.
+>
+> The online demo is the same code running inside your browser (Streamlit on WebAssembly, via
+> [stlite](https://github.com/whitphx/stlite)), rebuilt by GitHub Actions on every push
+> ([`demo/build.py`](demo/build.py)). Fetching jobs and reading Gmail need the downloaded version.
 
 ---
 
@@ -126,6 +132,7 @@ copilot/
   inbox.py              email rules, company matching, Gmail reader
   enrich.py             website description, search links
   demo.py               fictional demo data
+demo/build.py           packs the app into a static page for the online demo
 tests/                  pytest, offline
 ```
 
