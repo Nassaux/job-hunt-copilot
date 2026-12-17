@@ -52,19 +52,18 @@ their rate will still go up.
 
 ![Analytics](docs/analytics.png)
 
-## Quick start
+## Run it on your computer
 
-```bash
-git clone https://github.com/Nassaux/job-hunt-copilot.git
-cd job-hunt-copilot
-```
+The [live demo](https://nassaux.github.io/job-hunt-copilot/) is the quickest way to look around.
+To use it for your own job search (real data saved, job fetching, Gmail), download it:
 
-Then double-click **`run.bat`** (Windows) or run **`./run.sh`** (macOS / Linux). The first run sets up a
-virtual environment and installs the requirements; your browser then opens at
-**http://localhost:8502** with the demo data. (Port 8502 so it doesn't collide with other Streamlit
-apps on the default 8501; change it in `.streamlit/config.toml`.) When you're ready: **Settings → Data →
-Start with an empty database**, then add companies and applications (or import your spreadsheet on the
-Applications page).
+1. Click **Code → Download ZIP** above (or `git clone` the repo) and unzip it.
+2. Double-click **`run.bat`** (Windows) or run **`./run.sh`** (macOS / Linux). You need
+   [Python 3.10+](https://www.python.org/downloads/).
+
+The first start installs what it needs (about a minute), then the app opens in your browser with the
+demo data. When you're ready: **Settings → Data → Start with an empty database**, then add companies
+and applications (or import your spreadsheet on the Applications page).
 
 ## Make it yours
 
