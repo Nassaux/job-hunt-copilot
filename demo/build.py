@@ -52,7 +52,6 @@ PAGE = """<!doctype html>
     mount({
       entrypoint: "app.py",
       requirements: __REQS__,
-      prebuiltPackageNames: ["sqlite3"],
       archives: [{ url: base + "app.zip", format: "zip" }],
       env: { COPILOT_DEMO: "1" },
       streamlitConfig: {
