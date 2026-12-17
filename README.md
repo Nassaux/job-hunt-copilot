@@ -168,7 +168,7 @@ Ideas and bug reports are welcome as issues.
 This is the open, simplified version of the tool I use for my own job search. My version goes further
 (it syncs with my Excel tracker, tracks outreach to recruiters, reads more job boards and measures how
 long job posts stay online). If you're curious about it or about the analytics behind it, get in touch
-through [my GitHub profile](https://github.com/Nassaux).
+on [LinkedIn](https://www.linkedin.com/in/nassaux).
 
 ## License
 
