@@ -6,5 +6,7 @@ if not exist .venv (
     python -m venv .venv
     .venv\Scripts\python -m pip install -q -r requirements.txt
 )
+rem open the browser once the app has had a few seconds to start
+start "" cmd /c "timeout /t 5 /nobreak >nul & start http://localhost:8502"
 .venv\Scripts\python -m streamlit run app.py
 pause

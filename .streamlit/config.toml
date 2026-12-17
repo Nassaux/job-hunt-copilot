@@ -1,6 +1,6 @@
 [server]
 port = 8502               # 8501 is Streamlit's default; using another port avoids clashing with other apps
-headless = false          # opens your browser on the right address by itself
+headless = true           # the run.bat / run.sh launchers open your browser
 
 [browser]
 gatherUsageStats = false
